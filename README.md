@@ -1,80 +1,97 @@
 # ExactKB
+### Photos and signatures, ready for size-limited forms
 
-Resize your **photo** and **signature** to an exact KB limit (20 KB, 30 KB, 50 KB, 10 KB or any custom size) for government exam, university and online registration forms.
+[Open ExactKB](https://exactkb.in) · [Report an issue](https://github.com/pravik-dev/exactkb/issues)
 
-**Live site:** https://exactkb.in
+ExactKB is a lightweight browser tool that compresses photos and signatures toward a chosen file-size limit. It is designed for students filling out exam, university and registration forms.
+
+Image processing happens on your device using the browser's Canvas API. There is no image-upload backend, account requirement or build step.
 
 ## Features
 
-- Presets for photo (20 / 30 / 50 KB) and signature (10 / 20 KB), plus a custom size (5–5000 KB)
-- Gets as close to your KB limit as possible while keeping the best quality
-- 100% client side: your image never leaves your device
-- Drag & drop upload with preview, original size and dimensions
-- Before / after size comparison and one-click download
-- No login, no ads, works on mobile
-- Clear error messages for invalid files or sizes
+- Photo presets: **20, 30 and 50 KB**.
+- Signature presets: **10 and 20 KB**.
+- Custom targets from **5 to 5,000 KB**.
+- File picker and drag-and-drop upload.
+- Original image preview, dimensions and file size.
+- JPEG quality adjustment followed by proportional resizing when needed.
+- Before/after size comparison and a downloadable JPG.
+- Responsive dark interface and email-based feedback.
 
-## How it works
+## How to use
 
-1. The image is loaded in the browser and drawn on a `<canvas>` (white background, so transparent PNGs don't turn black).
-2. A binary search finds the highest JPEG quality (between 0.4 and 1.0) whose file size is still under the target.
-3. If even the lowest quality is too large, the dimensions are reduced proportionally and the search runs again (up to 8 rounds, never below 120 px).
-4. The result is shown with a download link. If the target can't be reached, the closest result is offered with a warning.
+1. Open the site and select a JPG, PNG or WebP image your browser can decode.
+2. Choose a preset or enter a custom target.
+3. Select the compression button.
+4. Check the resulting file size **and dimensions**, then download the JPG.
 
-## Project structure
-
-```
-.
-├── index.html     # Page markup and SEO meta tags
-├── style.css      # UI styles (dark theme, responsive)
-├── resize.js      # Upload, compression and download logic
-├── sitemap.xml    # Sitemap for search engines
-├── robots.txt     # Crawler rules
-└── README.md
-```
+The target is an upper size limit, not a promise of an exact byte count. If compression cannot meet it within the algorithm's limits, the interface offers the closest result with a warning. Always check the destination form's separate pixel-dimension requirements.
 
 ## Run locally
 
-No build step or dependencies are needed.
+Clone the repository:
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
-# open index.html in your browser, or serve it:
-python3 -m http.server 8000
-# then visit http://localhost:8000
+git clone https://github.com/pravik-dev/exactkb.git
+cd exactkb
 ```
 
-## Customize
+Open `index.html` directly, or serve the folder with Python:
 
-Settings are at the top of `resize.js`:
+```bash
+python -m http.server 8000
+```
 
-| Constant | Default | Meaning |
-|---|---|---|
-| `MIN_QUALITY` | `0.4` | Lowest JPEG quality before dimensions are reduced |
-| `MAX_SIDE` | `4000` | Large photos are pre-shrunk to this size for speed |
-| `MIN_SIDE` | `120` | Smallest allowed width/height in pixels |
-| `SEARCH_STEPS` | `6` | Binary-search steps for quality |
+Visit [localhost:8000](http://localhost:8000). On systems where Python is named `python3`, use that command instead. No npm dependencies or API keys are required.
 
-Colors are CSS variables in the `:root` block of `style.css`.
+## How compression works
 
-If a form requires a minimum image width/height, increase `MIN_SIDE`.
+1. Decode the image and reduce its longest side to at most 4,000 pixels.
+2. Draw onto a white canvas so transparent areas become white in JPEG output.
+3. Search JPEG quality between 0.4 and 1.0 for a result under the target.
+4. If quality adjustment is insufficient, reduce dimensions proportionally and retry, for up to eight rounds.
+5. Stop further dimension reduction if it would make the shorter side smaller than 120 pixels.
 
-## Deploy
+The application treats 1 KB as 1,024 bytes. It does not pad output to reach an exact size.
 
-It is a static site, so it works on any static host:
+## Repository guide
 
-- **GitHub Pages:** Settings → Pages → Deploy from branch → `main` / `(root)`
-- **Netlify / Vercel / Cloudflare Pages:** connect the repo, no build command, publish directory is the root
+| File | Purpose |
+| --- | --- |
+| [index.html](index.html) | Interface, metadata and feedback form |
+| [resize.js](resize.js) | Image loading, compression and download |
+| [style.css](style.css) | Layout, responsive styles and theme |
+| [robots.txt](robots.txt) | Crawler configuration |
+| [sitemap.xml](sitemap.xml) | Sitemap |
 
-## Limitations
+## Customization
 
-- Output is always JPG.
-- HEIC/HEIF photos aren't supported by browsers. Convert them to JPG or PNG first.
-- Very small targets (e.g. 10 KB) on large images may need heavy dimension reduction.
+The compression constants are near the top of `resize.js`:
 
-## Contributing
+| Setting | Default | Purpose |
+| --- | ---: | --- |
+| `MIN_QUALITY` | 0.4 | JPEG quality floor before resizing |
+| `MAX_SIDE` | 4000 | Maximum initial longest side |
+| `MIN_SIDE` | 120 | Stops further shrinking below this shorter side |
+| `SEARCH_STEPS` | 6 | Quality-search iterations |
 
-Issues and pull requests are welcome. For feedback you can also email exactkb.pravik@gmail.com.
+Theme colors are CSS variables in `style.css`. If changing the site domain, update metadata, sitemap and crawler configuration.
 
-Built for students ❤️
+## Deployment
+
+Publish the repository root on a static host. No build command is needed.
+
+For GitHub Pages, select `main` and the root folder in the repository's Pages settings. Vercel, Netlify and Cloudflare Pages can also serve these static files.
+
+## Limitations and privacy
+
+- Output is always JPG; transparency is flattened onto white.
+- Input decoding depends on browser support. Convert unsupported formats such as HEIC/HEIF before use.
+- Small size targets can reduce readability and dimensions.
+- Compression does not upload your image. Submitting feedback opens your email application with the text you entered.
+
+## Feedback
+
+Open a [GitHub issue](https://github.com/pravik-dev/exactkb/issues) with your browser, input format, target size and observed problem. Do not attach personal identity documents.
+
+Built by [Vikash Kumar](https://github.com/pravik-dev).
